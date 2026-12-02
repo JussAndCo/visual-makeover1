@@ -102,3 +102,54 @@ export function buildStoryboardPrompt(params: {
     aspectRatio: "16:9",
   };
 }
+
+/**
+ * Generate a complete storyboard scene batch across all screen mockups
+ */
+export function generateStoryboardBatch(params: {
+  screens: Screen[];
+  brief: Brief;
+  moodboardTags?: Tag[];
+  audience?: string[];
+}): StoryboardSceneSpec[] {
+  return params.screens.map((screen) =>
+    buildStoryboardPrompt({
+      screen,
+      brief: params.brief,
+      moodboardTags: params.moodboardTags,
+      audience: params.audience,
+    })
+  );
+}
+
+/**
+ * Build storyboard manifest Markdown for documentation and ZIP packages
+ */
+export function buildStoryboardManifest(params: {
+  scenes: StoryboardSceneSpec[];
+  brief: Brief;
+}): string {
+  const sceneItems = params.scenes
+    .map(
+      (s, idx) => `### Scene ${idx + 1}: ${s.screenTitle}
+- **Camera Shot**: \`${s.shotCommand}\` (${s.lens}, ${s.cameraMovement})
+- **Aspect Ratio**: ${s.aspectRatio}
+- **Prompt Directive**:
+> ${s.prompt}
+`
+    )
+    .join("\n");
+
+  return `# StoryEngine Cinematic Storyboard Manifest
+
+## Design System Grounding
+- **Direction**: ${params.brief.direction}
+- **Tone**: ${params.brief.tone}
+- **Avoid**: ${params.brief.avoid.join(", ")}
+
+---
+
+## Storyboard Sequences
+${sceneItems}
+`.trim();
+}
