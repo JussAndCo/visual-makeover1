@@ -3,7 +3,9 @@
 ## 1. Triple Ghost Integration Architecture
 
 ### A. Mockups & Storyboard Case Study Publisher
-- **Endpoint**: `/ghost/api/admin/posts/`
+- **Endpoint**: `/ghost/api/admin/posts/?source=html`
+- **Client**: `src/studio-ghost-client.ts` (`publishGhostCaseStudy`)
+- **Payload**: `src/studio-ghost.ts` (`buildGhostCaseStudyPayload`)
 - **Output**: Generates full-fidelity Case Study posts containing:
   - Design Brief direction & token metadata
   - HTML palette swatches with hex, roles, and contrast targets
@@ -14,6 +16,8 @@
 
 ### B. Moodboard Inspiration Importer
 - **Endpoint**: `/ghost/api/content/posts/`
+- **Client**: `src/studio-ghost-client.ts` (`buildContentEndpoint`)
+- **Transformer**: `src/studio-ghost.ts` (`transformGhostPostToBoardItems`)
 - **Ingest Flow**:
   - Pulls featured photography and inline media from Ghost publications and newsletters
   - Extracts and normalizes semantic tags (`color`, `typography`, `layout`, `mood`, `imagery`, `spacing`)
@@ -21,7 +25,9 @@
   - Enforces duplicate rejection via SHA-256 / FNV-1a content hashes
 
 ### C. Living Design Brief & Storyboard Spec CMS Page
-- **Endpoint**: `/ghost/api/admin/pages/`
+- **Endpoint**: `/ghost/api/admin/pages/?source=html`
+- **Client**: `src/studio-ghost-client.ts` (`syncGhostSpecPage`)
+- **Payload**: `src/studio-ghost.ts` (`buildGhostBriefPagePayload`)
 - **Output**: Maintains a synchronized CMS Page containing:
   - Color token specifications table
   - Typography pairing and hierarchy reasoning
@@ -38,6 +44,10 @@
 | **Home / Feed** | `/dollyin` | 50mm medium | Slow dolly in toward phone | Draw focus to their daily overview and project list |
 | **Key Feature** | `/insert` | 85mm macro | Static with micro-drift | Focus tightly on hand ergonomics and core interaction |
 | **Detail / Settings** | `/reaction` | 50mm medium close-up | Subtle push in | Capture user satisfaction and confidence after task completion |
+
+### Batch Pipeline & Exporter
+- **Batch Generator**: `generateStoryboardBatch(params)` in `src/studio-storyboard.ts` processes all active screens against the brief.
+- **Export Manifest**: `buildStoryboardManifest(params)` formats Markdown manifests for ZIP bundles and technical documentation.
 
 ---
 
