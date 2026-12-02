@@ -131,7 +131,7 @@ export function transformGhostPostToBoardItems(post: GhostRawPost): BoardItem[] 
       if (lower.includes("color") || lower.includes("palette")) postTags.push("color");
       if (lower.includes("type") || lower.includes("font")) postTags.push("typography");
       if (lower.includes("layout") || lower.includes("grid")) postTags.push("layout");
-      if (lower.includes("mood") || lower.includes("vibe")) postTags.push("mood");
+      if (lower.includes("mood") || lower.includes("atmosphere")) postTags.push("mood");
       if (lower.includes("photo") || lower.includes("image")) postTags.push("imagery");
       if (lower.includes("space") || lower.includes("spacing")) postTags.push("spacing");
     }
@@ -162,7 +162,7 @@ export function buildGhostBriefPagePayload(params: {
 }): GhostPagePayload {
   const paletteTable = params.brief.palette
     .map(
-      (p) => `<tr><td><strong>${p.name}</strong></td><td><code>${p.hex}</code></td><td>${p.role}</td></tr>`
+      (p) => `<tr><td><strong></td><td><code>${p.hex}</code></td><td>${p.role}</td></tr>`
     )
     .join("");
 
@@ -207,8 +207,8 @@ export function buildGhostBriefPagePayload(params: {
   return {
     title: "Design Brief & Storyboard Specs",
     slug: params.slug,
-    status: "published",
-    html,
+    status,
+     html,
     tags: ["design-brief", "storyboards", "specs"],
   };
 }
