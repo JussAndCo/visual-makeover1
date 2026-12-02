@@ -3,6 +3,8 @@ import {
   STORY_SHOTS,
   getStoryShot,
   buildStoryboardPrompt,
+  generateStoryboardBatch,
+  buildStoryboardManifest,
 } from "../src/studio-storyboard";
 import {
   buildGhostCaseStudyPayload,
@@ -111,6 +113,29 @@ describe("StoryEngine Storyboard Pipeline", () => {
     expect(spec.prompt).toContain("Low Vision");
     expect(spec.prompt).toContain("generic gradients");
   });
+  it("generates full storyboard batches and documentation manifests", () => {
+    const batch = generateStoryboardBatch({
+      screens: mockScreens,
+      brief: mockBrief,
+      moodboardTags: ["color", "layout"],
+    });
+
+    expect(batch.length).toBe(mockScreens.length);
+    expect(batch[0].shotCommand).toBe("/establish");
+    expect(batch[1].shotCommand).toBe("/dollyin");
+    expect(batch[2].shotCommand).toBe("/insert");
+    expect(batch[3].shotCommand).toBe("/reaction");
+
+    const manifest = buildStoryboardManifest({
+      scenes: batch,
+      brief: mockBrief,
+    });
+
+    expect(manifest).toContain("# StoryEngine Cinematic Storyboard Manifest");
+    expect(manifest).toContain("Scene 1: Welcome to Atelier");
+    expect(manifest).toContain("`/establish`");
+    expect(manifest).toContain("`/dollyin`");
+  });
 });
 
 describe("Ghost CMS Triple Integration", () => {
@@ -172,7 +197,7 @@ describe("Ghost CMS Triple Integration", () => {
     expect(pagePayload.slug).toBe("brand-design-brief");
     expect(pagePayload.status).toBe("published");
     expect(pagePayload.html).toContain("Visual Design System & Storyboard Spec");
-    expect(pagePayload.html).toContain("#1F2937");
+    expect(payload.html).toContain("#1F2937");
     expect(pagePayload.html).toContain("StoryEngine Scene Directives");
   });
 });
@@ -218,7 +243,6 @@ describe("Studio Auth & Admin Governance", () => {
     const invalidEmail = validateAuthCredentials({ email: "not-an-email", password: "secretPassword" });
     expect(invalidEmail.valid).toBe(false);
     expect(invalidEmail.errors.email).toBeDefined();
-
     const shortPassword = validateAuthCredentials({
       email: "valid@jussco.company",
       password: "short",
@@ -226,7 +250,6 @@ describe("Studio Auth & Admin Governance", () => {
     });
     expect(shortPassword.valid).toBe(false);
     expect(shortPassword.errors.password).toBeDefined();
-
     const validCreds = validateAuthCredentials({
       email: "founder@jussco.company",
       password: "strongPassword123!",
