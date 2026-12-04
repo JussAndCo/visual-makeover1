@@ -17,6 +17,8 @@ import {
   isFounderEmail,
   resolveUserRole,
   validateAuthCredentials,
+  requireStudioAuth,
+  SUPPORTED_OAUTH_PROVIDERS,
 } from "../src/studio-auth";
 import type { Brief, Screen } from "../src/studio-schema";
 
@@ -257,5 +259,40 @@ describe("Studio Auth & Admin Governance", () => {
     });
     expect(validCreds.valid).toBe(true);
     expect(validCreds.errors).toEqual({});
+  });
+
+  it("enforces studio authentication gate requiring sign in or sign up", () => {
+    const unauthedNull = requireStudioAuth(null);
+    expect(unauthedNull.allowed).toBe(false);
+    expect(unauthedNull.redirectTo).toBe("/auth");
+
+    const guestSession = requireStudioAuth({ role: "guest" });
+    expect(guestSession.allowed).toBe(false);
+    expect(guestSession.redirectTo).toBe("/auth");
+
+    const validMember = requireStudioAuth({
+      id: "usr_member",
+      email: "designer@atelier.co",
+      emailConfirmed: true,
+      role: "user",
+    });
+    expect(validMember.allowed).toBe(true);
+    expect(validMember.redirectTo).toBeUndefined();
+
+    const founderAdmin = requireStudioAuth({
+      id: "usr_founder",
+      email: "founder@jussco.company",
+      emailConfirmed: true,
+      role: "admin",
+    });
+    expect(founderAdmin.allowed).toBe(true);
+    expect(founderAdmin.redirectTo).toBeUndefined();
+  });
+
+  it("registers supported OAuth providers including Lovable", () => {
+    const providerIds = SUPPORTED_OAUTH_PROVIDERS.map((p) => p.id);
+    expect(providerIds).toContain("google");
+    expect(providerIds).toContain("apple");
+    expect(providerIds).toContain("lovable");
   });
 });
