@@ -1,7 +1,7 @@
 /**
  * Studio Auth & Role Governance
  * Configures role resolution, admin elevation for founder@jussco.company,
- * and friction-free guest mode bypass.
+ * and gated access requiring authentication to enter the studio.
  */
 
 export const ADMIN_EMAIL = "founder@jussco.company";
@@ -48,6 +48,31 @@ export function resolveUserRole(user?: Partial<StudioUser> | null): UserRole {
   return "user";
 }
 
+export interface AuthGateResult {
+  allowed: boolean;
+  redirectTo?: string;
+  reason?: string;
+}
+
+/**
+ * Enforces authentication boundary for the studio application.
+ * All four studio phases (Moodboard, Brief, Your App, Mockups) require an authenticated session.
+ * Unauthenticated visitors and unconfirmed guest sessions are redirected to /auth.
+ */
+export function requireStudioAuth(user?: Partial<StudioUser> | null): AuthGateResult {
+  if (!user || !user.email || user.role === "guest") {
+    return {
+      allowed: false,
+      redirectTo: "/auth",
+      reason: "Authentication required to enter studio workspace",
+    };
+  }
+
+  return {
+    allowed: true,
+  };
+}
+
 export interface AuthValidationResult {
   valid: boolean;
   errors: Record<string, string>;
@@ -87,4 +112,5 @@ export function validateAuthCredentials(credentials: {
 export const SUPPORTED_OAUTH_PROVIDERS = [
   { id: "google", name: "Google", icon: "google" },
   { id: "apple", name: "Apple", icon: "apple" },
+  { id: "lovable", name: "Lovable", icon: "lovable" },
 ] as const;
